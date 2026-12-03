@@ -39,6 +39,9 @@ type KantraConfig struct {
 	// If set to false, appends --run-local=false: all analyses run in containers.
 	ForceLocal bool `yaml:"forceLocal,omitempty"`
 
+	// JavaProvider specifies the implementation: "jdtls" (default) or "native"
+	JavaProvider string `yaml:"javaProvider,omitempty"`
+	JavaNativeProviderImage string `yaml:"javaNativeProviderImage,omitempty"`
 	// Container image overrides. Used when kantra runs providers in containers.
 	// These correspond to kantra's environment variables for provider images.
 	RunnerImage         string `yaml:"runnerImage,omitempty"`
@@ -57,6 +60,8 @@ type TackleHubConfig struct {
 	Token         string `yaml:"token,omitempty"`
 	MavenSettings string `yaml:"mavenSettings,omitempty"`
 	Insecure      bool   `yaml:"insecure,omitempty"`
+	// Extensions specifies default extensions to inject for analysis tasks (e.g. ["javanative"])
+	Extensions []string `yaml:"extensions,omitempty"`
 
 	// Container image overrides for Tackle Hub components.
 	// When set, koncur patches the Tackle CR on the cluster before running tests.

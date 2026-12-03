@@ -20,6 +20,7 @@ type KantraTarget struct {
 	mavenSettings string
 	imageEnv      []string // Environment variable overrides for provider images
 	forceLocal    bool     // if true, pass --run-local=true; if false, pass --run-local=false; if not set, use the default behavior of the target config
+	javaProvider  string
 }
 
 // NewKantraTarget creates a new Kantra target
@@ -65,6 +66,9 @@ func NewKantraTarget(cfg *config.KantraConfig) (*KantraTarget, error) {
 		if cfg.CsharpProviderImage != "" {
 			imageEnv = append(imageEnv, "CSHARP_PROVIDER_IMG="+cfg.CsharpProviderImage)
 		}
+		if cfg.JavaNativeProviderImage != "" {
+			imageEnv = append(imageEnv, "JAVA_NATIVE_PROVIDER_IMG="+cfg.JavaNativeProviderImage)
+		}
 	}
 
 	forceLocal := false
@@ -75,6 +79,7 @@ func NewKantraTarget(cfg *config.KantraConfig) (*KantraTarget, error) {
 		binaryPath:    binaryPath,
 		mavenSettings: mavenSettings,
 		imageEnv:      imageEnv,
+		javaProvider:  cfg.JavaProvider,
 		forceLocal:    forceLocal,
 	}, nil
 }
@@ -211,6 +216,9 @@ func (k *KantraTarget) buildArgs(test *config.TestDefinition, inputPath, outputD
 	// Target config or per-test forceLocal requests local/containerless mode (--run-local=true).
 	runLocal := k.forceLocal || test.ForceLocal
 	args = append(args, fmt.Sprintf("--run-local=%t", runLocal))
+	if k.javaProvider != "" {
+		args = append(args, fmt.Sprintf("--java-provider=%s", k.javaProvider))
+	}
 
 	// Allow overwriting existing output
 	args = append(args, "--overwrite")

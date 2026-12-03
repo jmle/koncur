@@ -97,6 +97,7 @@ type TackleHubTarget struct {
 	url           string
 	client        *binding.RichClient
 	mavenSettings string
+	extensions    []string
 }
 
 // NewTackleHubTarget creates a new Tackle Hub API target
@@ -145,6 +146,7 @@ func NewTackleHubTarget(cfg *config.TackleHubConfig) (*TackleHubTarget, error) {
 		url:           cfg.URL,
 		client:        client,
 		mavenSettings: cfg.MavenSettings,
+		extensions:    cfg.Extensions,
 	}, nil
 }
 
@@ -575,11 +577,16 @@ func (t *TackleHubTarget) createAnalysisTask(ctx context.Context, test *config.T
 	taskData.Verbosity = 1
 	log.V(1).Info("Using task data", "data", taskData)
 
+	extensions := test.Analysis.Extensions
+	if len(extensions) == 0 && len(t.extensions) > 0 {
+		extensions = t.extensions
+	}
+
 	task := &api.Task{
 		Name:        fmt.Sprintf("Analysis: %s", test.Name),
 		Kind:        "analyzer", // analyzer task kind
 		Addon:       "analyzer",
-		Extensions:  test.Analysis.Extensions,
+		Extensions:  extensions,
 		Application: &api.Ref{ID: app.ID},
 		Data:        taskData,
 		State:       "Created",
