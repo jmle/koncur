@@ -147,6 +147,15 @@ This is useful when:
 					continue
 				}
 
+				// Kantra cannot analyze maven:// coordinates (it validates the input path); run.go
+				// already skips them, generation must do the same or it reports a bogus failure and
+				// leaves a stale golden for triage to compare against.
+				if targets.IsMavenCoordinate(test.Analysis.Application) && targetConfig.Type == "kantra" {
+					color.Yellow("  ⊘ Skipped: %s (Maven coordinates not supported for kantra)", testName)
+					skippedCount++
+					continue
+				}
+
 				// Check if test requires maven settings but target doesn't have it
 				if test.RequireMavenSettings {
 					hasSettings := false
